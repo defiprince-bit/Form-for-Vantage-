@@ -322,7 +322,7 @@
         </div>
 
         <div class="tasks">
-          <a class="task" id="task-0" href="https://x.com/VantageNFT_eth" target="_blank" rel="noopener" onclick="markTask(0)">
+          <a class="task" id="task-0" data-href="https://x.com/VantageNFT_eth" data-idx="0">
             <div class="task-num">1</div>
             <div class="task-body">
               <span class="task-title">Follow @VantageNFT_eth</span>
@@ -331,7 +331,7 @@
             <div class="task-icon"><svg viewBox="0 0 14 14"><path d="M2 7h10M8 3l4 4-4 4"/></svg></div>
           </a>
 
-          <a class="task" id="task-1" href="https://x.com/Talil_l" target="_blank" rel="noopener" onclick="markTask(1)">
+          <a class="task" id="task-1" data-href="https://x.com/Talil_l" data-idx="1">
             <div class="task-num">2</div>
             <div class="task-body">
               <span class="task-title">Follow @Talil_l</span>
@@ -340,7 +340,7 @@
             <div class="task-icon"><svg viewBox="0 0 14 14"><path d="M2 7h10M8 3l4 4-4 4"/></svg></div>
           </a>
 
-          <a class="task" id="task-2" href="https://x.com/VantageNFT_eth" target="_blank" rel="noopener" onclick="markTask(2)">
+          <a class="task" id="task-2" data-href="https://x.com/VantageNFT_eth" data-idx="2">
             <div class="task-num">3</div>
             <div class="task-body">
               <span class="task-title">Like &amp; Retweet the pinned post</span>
@@ -349,7 +349,7 @@
             <div class="task-icon"><svg viewBox="0 0 14 14"><path d="M2 7h10M8 3l4 4-4 4"/></svg></div>
           </a>
 
-          <a class="task" id="task-3" href="https://x.com/VantageNFT_eth/status/2034330163425784179?s=20" target="_blank" rel="noopener" onclick="markTask(3)">
+          <a class="task" id="task-3" data-href="https://x.com/VantageNFT_eth/status/2034330163425784179?s=20" data-idx="3">
             <div class="task-num">4</div>
             <div class="task-body">
               <span class="task-title">Comment "EVM" on the post</span>
@@ -440,17 +440,28 @@
 
   /* Tasks */
   const done=[false,false,false,false];
+
   function markTask(i){
-    if(done[i])return;
+    if(done[i]) return;
     done[i]=true;
     const el=document.getElementById('task-'+i);
     el.classList.add('done');
-    if(el.tagName==='A')el.removeAttribute('href');
     const n=done.filter(Boolean).length;
     document.getElementById('prog-count').textContent=n+' / 4 tasks';
     document.getElementById('prog-fill').style.width=(n/4*100)+'%';
-    if(n===4)document.getElementById('wallet-section').classList.add('visible');
+    if(n===4) document.getElementById('wallet-section').classList.add('visible');
   }
+
+  // Event delegation — catches clicks on task AND all its children
+  document.querySelector('.tasks').addEventListener('click', function(e){
+    const task = e.target.closest('.task');
+    if (!task) return;
+    e.preventDefault();
+    const idx = parseInt(task.getAttribute('data-idx'));
+    const url = task.getAttribute('data-href');
+    if (!done[idx] && url) window.open(url, '_blank', 'noopener');
+    markTask(idx);
+  });
 
   /* Wallet */
   function validateWallet(el){
